@@ -39,3 +39,42 @@ global.A=(s,part,qs)=>{const h=G1.filter(x=>x.subject===s&&x.unit.includes(part)
 require('./src/g1/extra.js');
 fs.writeFileSync(path.join(__dirname,'questions1b.js'),'// avocado 中1の追加問題。src/g1/ から build.js で作る。直接編集しない。\nvar G1B='+JSON.stringify(B)+';\n');
 console.log('中1の追加 '+B.reduce((s,x)=>s+x.questions.length,0)+'問');
+
+// まとめノート（src/notes/*.txt）から notes2.js を作る。書き方は CLAUDE.md
+const NB=[],G1L={},G2L={};
+for(const s of order){G1L[s]=G1.filter(x=>x.subject===s);G2L[s]=D.filter(x=>x.subject===s)}
+const mk=t=>t.replace(/\[([^\[\]]+)\]/g,'[[$1]]');
+for(const f of ['g1','g2a','g2b','g2c']){
+  let s='',n=null,c={};
+  const bad=(l,w)=>{throw new Error(f+'.txt: '+w+': '+l)};
+  for(const l of fs.readFileSync(path.join(__dirname,'src','notes',f+'.txt'),'utf8').split('\n')){
+    if(!l.trim())continue;
+    if((l.match(/\[/g)||[]).length!==(l.match(/\]/g)||[]).length)bad(l,'[ ] の数が合いません');
+    const h=l[0],r=l.slice(1).trim(),last=()=>n.b[n.b.length-1],sp=x=>x.split(' / ').map(y=>mk(y.trim()));
+    if(h==='%'){s=r;c[s]=0;continue}
+    if(h==='@'){
+      let [t,m]=r.split('|'),u;
+      if(f==='g1'){const k=t.match(/^(\d+) (.*)$/);u=G1L[s][+k[1]];t=k[2]}else u=G2L[s][c[s]++];
+      if(!u||!m)bad(l,'単元かめあてがありません');
+      n={s,g:f==='g1'?1:2,u:u.unit,m2:u.m||0,t,m,b:[]};NB.push(n);continue}
+    if(h==='#')n.b.push(['h',mk(r)]);
+    else if(h==='.'){if(last()&&last()[0]==='p')last().push(mk(l.slice(2)));else n.b.push(['p',mk(l.slice(2))])}
+    else if(h==='*')n.b.push(['pt',mk(r)]);
+    else if(h==='!')n.b.push(['wn',...sp(r)]);
+    else if(h==='~')n.b.push(['mm',...sp(r)]);
+    else if(h==='|'){const x=l.slice(1).replace(/\|\s*$/,'').split('|').map(y=>mk(y.trim()));
+      if(last()[0]==='tb'){if(last()[1].length!==x.length)bad(l,'表の列の数が合いません');last().push(x)}else n.b.push(['tb',x])}
+    else if(h==='>'){const i=r.indexOf(': ');if(i<0)bad(l,'「: 」がありません');const x=[mk(r.slice(0,i)),mk(r.slice(i+2))];if(last()[0]==='st')last().push(x);else n.b.push(['st',x])}
+    else if(h==='='){const x=r.split(' || ').map(y=>{const i=y.indexOf(': ');return [mk(y.slice(0,i)),'',...sp(y.slice(i+2))]});if(x.length!==2)bad(l,'左右が2つではありません');n.b.push(['vs',...x])}
+    else bad(l,'行の種類がわかりません');
+  }
+  if(f!=='g1')for(const k in c)if(c[k]!==G2L[k].length)throw new Error(f+' '+k+' のノートが '+c[k]+'枚。単元は '+G2L[k].length);
+}
+// 今日のひとこと（src/notes/hitokoto.txt）。1行がノート1枚分で、ノートと同じ並び順。%pages は jigaku.js の PAGES の分
+const HK={};{let k='';for(const l of fs.readFileSync(path.join(__dirname,'src','notes','hitokoto.txt'),'utf8').split('\n')){
+  if(!l.trim())continue;if(l[0]==='%'){k=l.slice(1).trim();HK[k]=[];continue}
+  const x=l.split(' / ').map(y=>y.trim());if(x.length<2||x.some(y=>!y))throw new Error('ひとことは2つ以上: '+l);HK[k].push(x)}}
+{const a=[...HK.g1,...HK.g2a,...HK.g2b,...HK.g2c];if(a.length!==NB.length)throw new Error('ひとことの数 '+a.length+' とノートの数 '+NB.length+' が合いません');
+ NB.forEach((n,i)=>n.one=a[i]);const all=[...a.flat(),...HK.pages.flat()],d=all.filter((x,i)=>all.indexOf(x)!==i);if(d.length)throw new Error('同じひとことがあります: '+d.join('、'))}
+fs.writeFileSync(path.join(__dirname,'notes2.js'),'// avocado まとめノート。src/notes/ から build.js で作る。直接編集しない。\nvar NB='+JSON.stringify(NB)+';\nvar HK='+JSON.stringify(HK.pages)+';\n');
+console.log('まとめノート '+NB.length+'枚（中1 '+NB.filter(n=>n.g===1).length+'・中2 '+NB.filter(n=>n.g===2).length+'）');

@@ -10,13 +10,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="avocado">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Poppins:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* 色はすべてここで持つ。好きな絵3枚から、面積の大きい色をそのまま実測した値（混ぜたり薄めたりしない）。
    1つの面には1色。文字は濃い茶だけ。キャラクターの絵や顔は使わない。絵文字も使わない */
 :root{color-scheme:light;
 --bg:#FFFAB8;--white:#FFF;--base:#FFFAB8;--cream:#FFE57A;--yellow:#FDD23C;--red:#DA4624;
---sky:#6EC2EE;--green:#68BE83;--leaf:#06AD70;--orange:#F9C170;--text:#231717;--sub:#943A2A;
+--sky:#6EC2EE;--green:#68BE83;--leaf:#06AD70;--orange:#F9C170;--text:#231717;--sub:#943A2A;--shade:#B2AD9A;
 --font:'Poppins','Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--text);font:500 16px/1.5 var(--font);overflow:hidden}
@@ -51,11 +51,11 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .hero{background:var(--sky);border-radius:30px;padding:14px 16px 16px;text-align:center;position:relative;overflow:hidden}
 .hero .stage{height:132px;position:relative;margin:0 -16px 10px;overflow:hidden}
 .hero .sub{color:var(--text)}
-.hero .stage svg{position:absolute;left:50%;bottom:0;width:132px;height:132px;margin-left:-66px}
+.hero .stage img{position:absolute;left:50%;bottom:0;width:132px;height:132px;margin-left:-66px}
 /* Pixel 7a など縦に長い画面では、余った高さを木とジャンプの場面に使う */
-@media(min-height:790px){.hero .stage{height:clamp(132px,calc(100dvh - 660px),290px)}.hero .stage svg{width:min(270px,calc(100dvh - 660px));height:min(270px,calc(100dvh - 660px));margin-left:calc(min(270px,100dvh - 660px)/-2)}}
+@media(min-height:790px){.hero .stage{height:clamp(132px,calc(100dvh - 660px),290px)}.hero .stage img{width:min(270px,calc(100dvh - 660px));height:min(270px,calc(100dvh - 660px));margin-left:calc(min(270px,100dvh - 660px)/-2)}}
 .hero{flex:none}
-.seg:not([hidden])+.hero .stage{height:clamp(96px,calc(100dvh - 684px),280px)}.seg:not([hidden])+.hero .stage svg{width:min(270px,calc(100dvh - 684px));height:min(270px,calc(100dvh - 684px));min-width:96px;min-height:96px;margin-left:calc(max(96px,min(270px,100dvh - 684px))/-2)}
+.seg:not([hidden])+.hero .stage{height:clamp(96px,calc(100dvh - 684px),280px)}.seg:not([hidden])+.hero .stage img{width:min(270px,calc(100dvh - 684px));height:min(270px,calc(100dvh - 684px));min-width:96px;min-height:96px;margin-left:calc(max(96px,min(270px,100dvh - 684px))/-2)}
 .hero h2{font-size:1.1875rem;line-height:1.4}
 .hero .btn{min-height:64px;font-size:1.25rem;margin-top:10px}
 .hero.done .btn{min-height:52px;font-size:1rem}
@@ -71,10 +71,11 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cap{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 0;font-size:.875rem;font-weight:700}
 .fr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 14px;min-height:56px}
-.fr .mini{display:flex;flex:1;overflow:hidden}.fr .mini svg{width:36px;height:36px;margin-right:-6px;flex:none}
+.fr .mini{display:flex;flex:1;overflow:hidden}.fr .mini{gap:6px;justify-content:flex-end}.fr .mini img,.fr .mini .sh{width:36px;height:36px;flex:none}
+.sh{display:block;background:var(--shade);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
 </style>
 <section id="home" class="scr on">
-<div class="bar"><h1><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C66 8 68 30 76 46C88 70 74 94 50 94S12 70 24 46C32 30 34 8 50 8Z" fill="#06AD70" stroke="#231717" stroke-width="5"/><path d="M50 19C59 19 60 36 67 51C76 70 66 84 50 84S24 70 33 51C40 36 41 19 50 19Z" fill="#FFFAB8"/><circle cx="50" cy="64" r="13.5" fill="#943A2A" stroke="#231717" stroke-width="4"/></svg>avocado</h1><button class="rb" id="go-set" aria-label="設定"><svg class="ic"><use href="#i-set"/></svg></button></div>
+<div class="bar"><h1><img src="pic/avo.webp" width="34" height="34" alt="">avocado</h1><button class="rb" id="go-set" aria-label="設定"><svg class="ic"><use href="#i-set"/></svg></button></div>
 <div class="scroll">
 <div class="seg" id="part" role="group" aria-label="出す範囲"><button data-p="1">2学期までの復習</button><button data-p="2">1月</button><button data-p="3">2月</button><button data-p="4">3月</button></div>
 <div class="hero" id="hero"></div>
@@ -95,7 +96,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .sky{height:128px;flex:none;position:relative;overflow:hidden;margin:0 16px;border-radius:26px;transition:background .8s}
 .sky .pf{position:absolute;width:92px;height:14px;border-radius:9px;background:var(--yellow);transition:transform .42s cubic-bezier(.3,.8,.4,1)}
 .sky .me{position:absolute;left:50%;bottom:20px;width:62px;height:62px;margin-left:-31px;z-index:2}
-.sky .me.up{animation:up .5s ease-out}.sky .me.no{animation:no .4s}
+.sky .me img{width:100%;height:100%;display:block}.sky .me.up{animation:up .5s ease-out}.sky .me.no{animation:no .4s}
 @keyframes up{0%{transform:scale(1.15,.8)}40%{transform:translateY(-52px) scale(.92,1.1)}100%{transform:none}}
 @keyframes no{25%{transform:translateX(-7px) rotate(-8deg)}75%{transform:translateX(7px) rotate(8deg)}}
 @media(min-height:760px){.sky{height:190px}.sky .me{width:78px;height:78px;margin-left:-39px}.sky .pf{width:110px}}
@@ -117,7 +118,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 <style>
 #res .scroll{display:flex;flex-direction:column;gap:12px;padding-top:20px;text-align:center}
 .big{font-size:3.5rem;font-weight:700;line-height:1.1}
-.new{background:var(--sky)}.new .sub{color:var(--text)}.new svg{width:150px;height:150px;animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.15)}}
+.new{background:var(--sky)}.new .sub{color:var(--text)}.new>img,.opn{margin:0 auto;display:block;width:150px;height:150px;animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.15)}}.new .btn{margin-top:12px}.opn{position:relative}.opn img,.opn .sh{position:absolute;inset:0;width:100%;height:100%}.opn .sh{opacity:0;animation:opn 1.4s ease-in}@keyframes opn{0%,55%{opacity:1}}.opn img{animation:opi 1.4s ease-in}@keyframes opi{0%,55%{opacity:0}}
 .rm{text-align:left}.rm h3{font-size:1rem}.rm .row{display:flex;gap:8px;margin-top:10px}
 .fld{min-height:48px;border-radius:16px;border:2px solid var(--cream);background:var(--base);padding:0 12px;width:100%}
 </style>
@@ -125,18 +126,38 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 
 <style>
 .fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fg div{background:var(--white);border-radius:20px;padding:8px 4px 6px;text-align:center;font-size:.6875rem;line-height:1.35}
-.fg svg{width:60px;height:60px;display:block;margin:auto}.fg .cur{background:var(--sky);font-weight:700}.got{display:flex;flex-wrap:wrap;gap:4px}.got svg{width:44px;height:44px}
+.fg img{width:60px;height:60px;display:block;margin:auto}.fg .cur{background:var(--sky);font-weight:700}.ds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ds button{font:inherit;color:inherit;border:0;cursor:pointer}.ds div,.ds button{background:var(--white);border-radius:20px;padding:10px 4px 8px;text-align:center;font-size:.6875rem;letter-spacing:-.02em;font-weight:700;line-height:1.35}.ds img,.ds .sh{width:min(84px,80%);aspect-ratio:1;display:block;margin:0 auto 4px}.ds .nx{background:var(--sky)}
 #set .card{margin-bottom:10px}#set h2{font-size:1rem}#set label{display:grid;grid-template-columns:56px 1fr;align-items:center;margin-top:8px;font-weight:700;font-size:.875rem}
 #set select.fld{font-size:16px}
 </style>
-<section id="tree" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1>アボカドの木</h1></div><div class="scroll"><p class="sub" style="padding:0 6px 10px">1日1回あそぶと育ち、7回で実が1つとれます。休んでも枯れません。</p><div class="fg" id="fg"></div><div class="card" style="margin-top:12px"><b id="gotn"></b><div class="got" id="got" style="margin-top:6px"></div></div></div></section>
+<section id="tree" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1>アボカド料理</h1></div><div class="scroll"><p class="sub" style="padding:0 6px 10px">1日1回あそぶと木が育ち、7回で実が1つとれて、影が1つ開きます。休んでも、木は枯れず、料理も閉じません。開いた料理は、タップするとレシピが出ます。</p><div class="cap" style="padding-bottom:8px"><span id="dn"></span></div><div class="ds" id="ds"></div><div class="cap" style="padding:18px 6px 8px"><span>アボカドの木</span><span id="gotn"></span></div><div class="fg" id="fg"></div></div></section>
+<style>
+#rc .scroll{display:flex;flex-direction:column;gap:10px}#rc h2{font-size:1rem;margin-bottom:6px}#rc .card{line-height:1.7}#rc .card p+p{margin-top:6px}
+.rch{display:flex;align-items:center;gap:16px;background:var(--sky);border-radius:28px;padding:14px 18px;line-height:1.7;font-size:.875rem}.rch img{width:120px;height:120px;flex:none}.rch b{font-size:1.125rem}
+.zai{list-style:none;margin:0;padding:0}.zai li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.zai li+li{border-top:2px solid var(--base)}.zai span+span{flex:none;max-width:50%;text-align:right;font-weight:700}
+#rc ol{margin:0;padding-left:1.5em}#rc ol li{padding-left:.2em}#rc ol li+li{margin-top:8px}#rc ol li::marker{font-weight:700}#rc .at{background:var(--orange)}
+</style>
+<section id="rc" class="scr"><div class="bar"><button class="rb" id="rcx" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1 id="rct"></h1></div><div class="scroll" id="rcb"></div></section>
 <style>
 .jh h2{font-size:1.375rem;line-height:1.45;margin:4px 0 14px}.jh ul{margin:6px 0 0;padding-left:1.2em;line-height:1.9}#jg .btn{margin-top:12px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px}.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;background:var(--white);font-size:.875rem;font-weight:700}.chips .on{background:var(--yellow)}
-/* 1行30pxの罫線。どの文字の大きさも行の高さは同じにして、罫線に乗せる */
-.note{background:repeating-linear-gradient(var(--white) 0 29px,var(--sky) 29px 30px);border-radius:10px;padding:0 12px;font-size:.9375rem}
-.note p{line-height:30px;min-height:30px;overflow-wrap:anywhere}.note .t{font-weight:700;font-size:1.0625rem}.note .d{font-size:.8125rem}.note .h{font-weight:700}.note .h::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--green);margin-right:7px}
-.note mark{background:var(--yellow);color:transparent;padding:1px 3px;border-radius:4px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}.note mark.on{background:var(--cream);color:inherit;user-select:auto;-webkit-user-select:auto}.note .jex:not(.on){visibility:hidden}.jn{padding:10px 6px 0}
+/* 1行32pxの罫線。文字の大きさが違っても行の高さは同じにして、罫線に乗せる */
+.note{background:repeating-linear-gradient(var(--white) 0 31px,var(--sky) 31px 32px);border-radius:14px;padding:0 14px 32px;font:600 .9375rem/32px 'Klee One',var(--font);overflow:hidden;margin-top:12px}
+.note p{padding-left:.2em;text-wrap:pretty}.nhd{display:flex;justify-content:space-between;font-size:.875rem}
+.note h2{font:700 1.1875rem/32px var(--font)}.note h2 span{background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+.note h3{font:700 1rem/32px var(--font);display:flex;gap:8px;margin-top:32px}.note h3 i{flex:none;width:24px;height:24px;margin-top:4px;border-radius:50%;background:var(--green);font:700 .875rem/24px var(--font);text-align:center}
+.nst+h3,.nbox+h3,.ntb+h3,.nvs+h3,.nfl+h3,.nfig+h3{margin-top:0!important}
+.note mark{background:var(--yellow);color:transparent;padding:1px 4px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}.note mark.on{background:var(--cream);color:inherit;user-select:auto;-webkit-user-select:auto}.note .jex:not(.on){visibility:hidden}
+.note svg:not(.ic){display:block;width:100%;height:auto;background:var(--white)}.note .ic{width:20px;height:20px;flex:none}
+.nbox{background:var(--white);border-radius:12px;padding:0 12px;box-shadow:inset 0 0 0 2px var(--green)}.nbox.wn{box-shadow:inset 0 0 0 2px var(--orange)}.nbox.mm{box-shadow:none;background:var(--base)}
+.nbox b,.nme{display:flex;gap:6px;align-items:center;font:700 .875rem/32px var(--font)}.nme{margin-top:32px}
+.ntb{background:var(--white);display:grid;border:2px solid var(--text);border-radius:10px;overflow:hidden;font-size:.875rem;line-height:22px;text-align:center}
+.ntb>*{padding:5px 3px;border-top:1px solid var(--text);border-left:1px solid var(--text);display:block;align-content:center;overflow-wrap:anywhere}.ntb .l{background:var(--base);font:700 .8125rem/20px var(--font)}.ntb .f{border-top:0}.ntb .l:not(.f){border-left:0}.ntb .f.l:first-child{border-left:0}.ntb svg:not(.ic){width:80px;margin:auto;max-width:100%}
+.nvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nvs>div{background:var(--white);border:2px solid var(--text);border-radius:12px;padding:0 8px;font-size:.875rem}.nvs b{display:block;font:700 .875rem/32px var(--font)}
+.nfl>div{background:var(--white);border:2px solid var(--sky);border-radius:12px;padding:0 12px}.nfl em{display:block;font:700 .8125rem/28px var(--font);color:var(--sub)}.nfl>span{display:grid;place-items:center;height:28px;background:var(--white)}
+.nst{background:var(--white);border:2px solid var(--sky);border-radius:12px;padding:0 10px;display:grid;grid-template-columns:fit-content(38%) minmax(0,1fr);column-gap:10px}.nst b{font:700 .8125rem/32px var(--font);color:var(--sub)}.nst b,.nst p{border-top:1px dashed var(--sky)}.nst b:first-child,.nst b:first-child+p{border-top:0}
+.nq{display:grid;grid-template-columns:26px minmax(0,1fr)}.jn{padding:6px 6px 0}.jse{width:100%;font-size:1rem}
+.jpk{margin-top:12px}.jpk h2{font-size:1rem}.jpk ul{margin:4px 0 6px;padding-left:1.2em;line-height:1.8}
 </style>
 <section id="jg" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1 id="jgt"></h1></div><div class="scroll" id="jgb"></div></section>
 <section id="set" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1>設定</h1></div><div class="scroll">
@@ -151,7 +172,10 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 <script src="questions1.js"></script>
 <script src="questions1b.js"></script>
 <script src="questions2.js"></script>
+<script src="recipes.js"></script>
 <script src="app.js"></script>
+<script src="notes.js"></script>
+<script src="notes2.js"></script>
 <script src="jigaku.js"></script>
 </body>
 </html>

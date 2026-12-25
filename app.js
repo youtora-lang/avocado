@@ -23,6 +23,8 @@ const mon=()=>window.AVOCADO_SIM?window.AVOCADO_SIM-1:sm(new Date().getMonth()+1
 const isG2=()=>!!window.AVOCADO_SIM||day()>=G2_START;
 const wrap=(set,g)=>({s:set.subject,unit:set.unit,m:set.m,g,qs:set.questions.map(q=>({q,s:set.subject,unit:set.unit,g,k:hash(set.subject+q.question)}))});
 G1B.forEach(b=>G1.find(x=>x.subject===b.subject&&x.unit===b.unit).questions.push(...b.questions));  // 1〜3月分の追加問題
+// 啓林館の令和7年度の学習項目に合わせる：近似値・誤差は中1で習わない。「度数折れ線」の問題は、教科書の用語（度数分布多角形）が誤答に入っているので出さない
+G1.forEach(x=>{if(x.subject==='sugaku'&&/^7章/.test(x.unit)){x.unit=x.unit.replace('資料の活用','データの活用').replace('・近似値','');x.questions=x.questions.filter(q=>!/近似値|度数折れ線/.test(q.question+q.choices[0]))}});
 const U1={},U2={};
 SK.forEach(s=>{
   // 中1の地理は世界の諸地域まで。日本の地理は、指導計画では中2で習う
@@ -77,27 +79,18 @@ function draw(only,jump){
 const STAGE=['たね','芽が出た','葉が2まい','葉が4まい','葉が6まい','花がさいた','小さな実','実がとれた'];
 const played=()=>Object.keys(S.days).length,fruits=()=>Math.floor(played()/7);
 const stageNow=()=>S.days[day()]?(played()%7||7):played()%7;
-const AVO=`<path d="M50 8C66 8 68 30 76 46C88 70 74 94 50 94S12 70 24 46C32 30 34 8 50 8Z" fill="#06AD70" stroke="#231717" stroke-width="5"/><path d="M50 19C59 19 60 36 67 51C76 70 66 84 50 84S24 70 33 51C40 36 41 19 50 19Z" fill="#FFFAB8"/><circle cx="50" cy="64" r="13.5" fill="#943A2A" stroke="#231717" stroke-width="4"/>`;
-const avo=()=>`<svg viewBox="0 0 100 100" role="img" aria-label="アボカド">${AVO}</svg>`;
-function tree(n){
-  const o='stroke="#231717" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',top=[74,60,46,32,24,24,24,24][n];
-  const leaf=(x,y,a)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C8 -13 25 -13 33 0C25 11 8 11 0 0Z" fill="#06AD70" ${o}/>`;
-  const L=[[60,64,-28],[60,64,208],[60,49,-32],[60,49,212],[60,34,-36],[60,34,216],[60,28,-78],[60,28,258]].slice(0,[0,2,2,4,6,8,8,8][n]);
-  const small=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -12C8 -12 13 4 13 12C13 22 7 27 0 27S-13 22 -13 12C-13 4 -8 -12 0 -12Z" fill="#68BE83" ${o}/></g>`;
-  const fl=[[36,42],[84,42],[48,20],[72,20],[60,40]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="6" fill="#FDD23C" ${o}/><circle r="2" fill="#DA4624"/></g>`).join('');
-  return `<svg viewBox="-6 -13 132 132" role="img" aria-label="アボカドの木 ${STAGE[n]}">`+
-    (n?`<path d="M60 98V${n===1?72:top+6}" fill="none" stroke="#231717" stroke-width="${n>3?11:8}" stroke-linecap="round"/><path d="M60 98V${n===1?72:top+6}" fill="none" stroke="#943A2A" stroke-width="${n>3?6:3.5}" stroke-linecap="round"/>`:'')+
-    (n===1?leaf(60,72,-40).replace('rotate(-40)','rotate(-40) scale(.55)')+leaf(60,72,220).replace('rotate(220)','rotate(220) scale(.55)'):L.map(l=>leaf(...l)).join(''))+
-    (n===5?fl:'')+(n===6?small(37,56,.55)+small(83,56,.55)+small(60,50,.55):'')+(n===7?small(34,60,.95)+small(86,60,.95)+small(60,54,1.05):'')+
-    (n<2?`<circle cx="60" cy="92" r="14" fill="#943A2A" ${o}/>`:'')+
-    `<path d="M22 118C22 100 40 96 60 96S98 100 98 118Z" fill="#F9C170" ${o}/></svg>`;
-}
+const PIC=n=>`pic/${n}.webp`,img=(n,alt)=>`<img src="${PIC(n)}" alt="${alt}" draggable="false">`;
+const avo=()=>img('avo','アボカド'),tree=n=>img('t'+n,'アボカドの木 '+STAGE[n]);
+/* ── アボカド料理 ── 実が1つとれるごとに、影が1つ開く。並び順＝開く順（pic/f1〜）。足すときは末尾に。保存データはない */
+const DISH=['アボカドトースト','アボカドバーガー','アボカドサンド','タコス','ピザ','ワカモレとチップス','アボカド丼','びん入りサラダ','アボカドパスタ','アボカドエッグ','カリフォルニアロール','手巻きずし','生春巻き','スムージー','アボカドアイス'];
+const opened=()=>Math.min(DISH.length,fruits()),dish=i=>img('f'+(i+1),DISH[i]);
+const shade=i=>`<i class="sh" role="img" aria-label="まだ開いていない料理" style="-webkit-mask-image:url(${PIC('f'+(i+1))});mask-image:url(${PIC('f'+(i+1))})"></i>`;
 
 /* ── 画面 ── */
-const left=()=>stageNow()===7?'':'　あと'+(7-stageNow())+'回で実がとれます';
+const left=()=>stageNow()===7?'':'　あと'+(7-stageNow())+(opened()<DISH.length?'回で次の料理が開きます':'回で実がとれます');
 let at='home';
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));if(at==='home'&&id!=='home')try{history.pushState({},'')}catch(e){}at=id;if(id!=='jg'&&typeof unlock==='function')unlock();if(id==='home')home()}
-addEventListener('popstate',()=>{stop();show('home')});
+addEventListener('popstate',()=>{if(at==='rc'){try{history.pushState({},'')}catch(e){}rcBack();return}stop();show('home')});
 document.querySelectorAll('.bk').forEach(b=>b.onclick=()=>show('home'));
 function home(){
   const done=S.days[day()],t=testLeft(),tl=t===0?'今日はテストの日':t>0&&t<=14?`テストまで あと${t}日`:'';
@@ -110,11 +103,34 @@ function home(){
   const n=new Date(),o=(n.getDay()+6)%7;let c=0,h='';
   '月火水木金土日'.split('').forEach((w,i)=>{const k=plus(i-o),y=S.days[k];if(y)c++;h+=`<span class="${y?'y ':''}${i===o?'t':''}"><i></i>${w}</span>`});
   $('days').innerHTML=h;$('wk').textContent='今週 '+c+'日';
-  $('frn').textContent='とれた実 '+fruits()+'こ';$('mini').innerHTML=avo().repeat(Math.min(6,fruits()));
+  const k=opened();$('frn').textContent='料理 '+k+'/'+DISH.length;
+  $('mini').innerHTML=DISH.map((x,i)=>i<k?dish(i):shade(i)).slice(Math.max(0,Math.min(k-2,DISH.length-5))).slice(0,5).join('');
   $('tiles').innerHTML=SK.map(s=>`<button class="tile" data-s="${s}">${SUBJ[s]}</button>`).join('');
   $('tiles').querySelectorAll('button').forEach(b=>b.onclick=()=>start(b.dataset.s));
 }
-$('go-fr').onclick=()=>{const n=stageNow();$('fg').innerHTML=STAGE.map((x,i)=>`<div class="${i===n?'cur':''}">${tree(i)}${x}</div>`).join('');$('gotn').textContent='とれた実 '+fruits()+'こ';$('got').innerHTML=avo().repeat(fruits());show('tree')};
+$('go-fr').onclick=()=>{
+  const n=stageNow(),k=opened();
+  $('dn').textContent=k<DISH.length?`${k}/${DISH.length} 開きました${n===7?'':left()}`:'ぜんぶ開きました';
+  $('ds').innerHTML=DISH.map((x,i)=>i<k?`<button data-r="${i}">${dish(i)}${x}</button>`:`<div${i===k?' class="nx"':''}>${shade(i)}${i===k?'つぎ':'？'}</div>`).join('');
+  $('fg').innerHTML=STAGE.map((x,i)=>`<div class="${i===n?'cur':''}">${tree(i)}${x}</div>`).join('');
+  $('ds').querySelectorAll('button').forEach(b=>b.onclick=()=>recipe(+b.dataset.r));
+  $('gotn').textContent='とれた実 '+fruits()+'こ';show('tree');document.querySelector('#tree .scroll').scrollTop=0;
+};
+
+/* ── レシピ ── 中身は recipes.js。もどると、開いた元の画面（料理の一覧か、結果）に帰る */
+let rcFrom='tree',rcTop=0;
+function recipe(i){
+  const x=RECIPE[i],li=a=>a.map(t=>`<li>${t}</li>`).join('');rcFrom=at;rcTop=document.querySelector('#'+at+' .scroll').scrollTop;
+  $('rct').textContent=DISH[i];
+  $('rcb').innerHTML=`<div class="rch">${dish(i)}<p><b>2人前</b><br>${x.t}<br>使うもの：${x.u}</p></div>
+   <div class="card"><h2>材料（2人前）</h2><ul class="zai">${x.z.map(t=>{const[a,b]=t.split('　');return `<li><span>${a}</span><span>${b}</span></li>`}).join('')}</ul></div>
+   <div class="card"><h2>作り方</h2><ol>${li(x.s)}</ol></div>
+   <div class="card"><h2>コツ</h2><p>${x.k}</p></div>
+   <div class="card at"><h2>気をつけること</h2><p>${x.c}</p><p>包丁や火を使うときは、おとなの人に声をかけます。食物アレルギーのある人が食べるときは、材料を確かめます。</p></div>`;
+  show('rc');document.querySelector('#rc .scroll').scrollTop=0;
+}
+function rcBack(){show(rcFrom);document.querySelector('#'+rcFrom+' .scroll').scrollTop=rcTop}
+$('rcx').onclick=rcBack;
 
 /* ── あそぶ ── */
 let G=null,tick=0,wait=0;
@@ -174,10 +190,12 @@ function finish(){
   save();
   $('resb').innerHTML=(g.jump?`<div><p class="sub">今日のジャンプ</p><div class="big">${g.m}m</div><p>${best&&S.plays>1?'最高記録です':'最高 '+S.best+'m'}　${g.ok}/${g.n}問 正解</p></div>`
      :`<div><p class="sub">${SUBJ[g.only]}</p><div class="big">${g.ok}/${g.n}</div><p>問 正解</p></div>`)+
-   (first?`<div class="card new">${tree(stageNow())}<h2 style="font-size:1.125rem">${STAGE[stageNow()]}</h2><p class="sub">${stageNow()===7?'実が1つとれました':left().slice(1)}。今日はここまででOK</p></div>`:'')+
+   (first?(stageNow()===7&&fruits()<=DISH.length?`<div class="card new"><div class="opn">${dish(fruits()-1)}${shade(fruits()-1)}</div><h2 style="font-size:1.125rem">${DISH[fruits()-1]}</h2><p class="sub">実がとれて、料理が1つ開きました。今日はここまででOK</p><button class="btn" id="rcp">レシピを見る</button></div>`
+     :`<div class="card new">${tree(stageNow())}<h2 style="font-size:1.125rem">${STAGE[stageNow()]}</h2><p class="sub">${stageNow()===7?'実が1つとれました':left().slice(1)}。今日はここまででOK</p></div>`):'')+
    (first&&!S.remind?`<div class="card rm" id="rm2"></div>`:'')+
    `<button class="btn p" id="again">もう1回</button>${g.jump?'<button class="btn" id="shr">家族に見せる</button>':''}<button class="btn" id="end">おわる</button><p class="sub" id="shm" role="status"></p>`;
   show('res');if($('rm2'))remind($('rm2'));
+  if($('rcp'))$('rcp').onclick=()=>recipe(fruits()-1);
   $('again').onclick=()=>start(g.only);$('end').onclick=()=>show('home');
   if($('shr'))$('shr').onclick=async()=>{
     const t=`avocadoで${g.m}mとんだよ（${g.ok}問正解）。こえられる？`,u=location.protocol==='https:'&&/github\.io$/.test(location.hostname)?location.href.split(/[?#]/)[0]:'';

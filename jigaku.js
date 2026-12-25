@@ -95,23 +95,108 @@ function hint(){
 /* 選択肢がないと答えられない問題は、一問一答に使わない */
 const jOK=q=>!/どれ|次の|あてはまる|正しい(?!送り仮名)|正しく|適切|とは限らない|ものは？$|文は？$|使う文|をつけない|例は？$/.test(q.question)&&q.question.length<=56&&q.explanation.length<=60;
 const jW=25,jN=s=>Math.max(1,Math.ceil([...s].reduce((n,c)=>n+(c.charCodeAt(0)<256?.55:1),0)/jW));
-function quizPage(s){                                      // 今習っているあたりの単元から、1ページ分（約30行）を組み立てる
-  const u=units(s),h=here(s),c=u.slice(isG2()?Math.max(0,h-3):0,h+1).filter(x=>x.qs.filter(y=>jOK(y.q)).length>=4);
-  if(!c.length)return null;
-  const x=(isG2()?c:shuf(c)).find(y=>!(S.ju||[]).includes(y.s+y.unit))||rnd(c);S.ju=[...(S.ju||[]),x.s+x.unit].slice(-40);save();
-  const b=[],m=s==='sugaku'?'考え方もいっしょに書いて、解き方を身につける。':s==='eigo'?'語順と形に気をつけて、書いて覚える。':'大事なことを、問題と答えの形で覚える。';let n=0,k=0;
-  for(const {q} of shuf(x.qs.filter(y=>jOK(y.q)))){
+const jRnd=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const jMix=(a,r)=>{a=a.slice();for(let i=a.length;i-->1;){const k=r()*(i+1)|0;[a[i],a[k]]=[a[k],a[i]]}return a};
+const jAble=x=>x.qs.filter(y=>jOK(y.q)).length>=4;
+function quizUnit(x,r){                                    // 1つの単元から、一問一答の1ページ分（約30行）を組み立てる
+  const s=x.s,b=[],m=s==='sugaku'?'考え方もいっしょに書いて、解き方を身につける。':s==='eigo'?'語順と形に気をつけて、書いて覚える。':'大事なことを、問題と答えの形で覚える。';let n=0,k=0;
+  for(const {q} of jMix(x.qs.filter(y=>jOK(y.q)),r||Math.random)){
     const L=[`■問${k+1}　${q.question}`,'答え　='+q.choices[0],'・'+q.explanation],w=L.reduce((t,l)=>t+jN(l),0);
     if(n+w>24)continue;b.push(...L);n+=w;k++;
   }
-  return {quiz:1,s:SUBJ[s],t:x.unit.replace(/^第\d部 第\d章 (第\d節 )?/,''),m,b};
+  const p={quiz:1,s:SUBJ[s],t:x.unit.replace(/^第\d部 第\d章 (第\d節 )?/,''),m,b};p.one=quizOnes(x,p,r||Math.random);return p;
 }
+function quizPage(s){                                      // 今習っているあたりの単元から選ぶ
+  const u=units(s),h=here(s),c=u.slice(isG2()?Math.max(0,h-3):0,h+1).filter(jAble);
+  if(!c.length)return null;
+  const x=(isG2()?c:shuf(c)).find(y=>!(S.ju||[]).includes(y.s+y.unit))||rnd(c);S.ju=[...(S.ju||[]),x.s+x.unit].slice(-40);save();
+  return quizUnit(x);
+}
+const jKey=()=>jSub==='kurashi'?'くらし':SUBJ[jSub],jIn=n=>!jSub||n===jKey();
+/* まとめノートの全部：notes.js の18枚と、単元ごとの NB。NB の確かめ問題は、その単元の問題から2問つける */
+/* ひとことは、そのページの内容にそろえる。ノートと見本は書き下ろし（hitokoto.txt）。
+   一問一答は、同じ単元のノートのひとことを順番を変えて使う。ノートのない単元だけ、答えの言葉から作る */
+const jWord=t=>/^[一-龥々ァ-ヶー]{3,9}$/.test(t),ONEW=[w=>`「${w}」が、すぐ言えるようになった。`,w=>`「${w}」は、もう一度見直したい。`,w=>`今日いちばん覚えたいのは「${w}」。`,w=>`「${w}」を、人に説明できるようにしたい。`];
+function quizOnes(x,p,r){
+  const n=NB.find(n=>n.x===x);if(n)return [n.one[1],n.one[0]];
+  const w=jMix([...new Set(p.b.filter(l=>l.startsWith('答え')).map(l=>l.split('=').slice(1).join('=')))].filter(jWord),r),k=r()*4|0;
+  const m=x.unit.match(/（([^）]*)）$/),t=(m&&x.s==='eigo'?m[1]:p.t.split('：').pop().replace(/（.*$/,'').replace(/^[０-９]+ /,'').split(' ').pop()).trim();
+  return [...w.slice(0,3).map((y,i)=>ONEW[(k+i)%4](y)),`「${t}」の問題が、前より解けた。`,`「${t}」を、明日もう一度見直したい。`].slice(0,3);
+}
+const UN={};SK.forEach(s=>[...U1[s],...U2[s]].forEach(x=>UN[x.g+s+x.unit]=x));
+NB.forEach((n,i)=>{
+  n.sk=n.s;n.s=SUBJ[n.sk];n.x=UN[n.g+n.sk+n.u]||UN[n.g+n.sk+n.u.replace('資料の活用','データの活用').replace('・近似値','')];
+  const q=n.x?jMix(n.x.qs.filter(y=>jOK(y.q)&&y.q.question.length<=40&&y.q.choices[0].length<=24),jRnd(i+7)).slice(0,2):[];
+  if(q.length)n.b.push(['h','確かめ問題'],...q.map(y=>['q',y.q.question,`[[${y.q.choices[0]}]]`]));
+});
+NOTES.forEach(n=>n.g=1);PAGES.forEach((p,i)=>p.one=HK[i]);
+const AN=[...NOTES,...NB];
+/* 中1のノートが入る月：0＝2学期まで、1〜3＝1〜3月（設定の区切りに合わせる）。中2は単元の月 */
+const jMo=n=>{if(n.mo)return n.mo;if(n.g===2)return n.m2;const s=n.sk,i=U1[s].indexOf(n.x);return cuts(s).filter(c=>i>=c).length};
+const jMon=()=>isG2()?0:part()-1;
+
+/* ── 今日の1ページ ── 2026/12/25 から 2028/3/31 までの平日すべてに、ちがうページを1つずつ割り当てる。
+   その月に習う単元のまとめノート → その月の単元の一問一答 → まだ使っていない前の月のページ、の順で埋める */
+const jDay=()=>{const d=new Date();if(!window.AVOCADO_SIM)return d;const m=(window.AVOCADO_SIM+2)%12,t=new Date(m<3?2028:2027,m,Math.min(28,d.getDate()));while(t.getDay()%6===0)t.setDate(t.getDate()+1);return t};
+let PLAN=null;
+function plan(){
+  if(PLAN)return PLAN;PLAN={};
+  const robin=(a,k)=>{const g=SK.map(s=>a.filter(p=>p.sk===s)),o=[];for(let i=0;g.some(x=>x.length);i++){const l=g[(i+k)%6];if(l.length)o.push(l.shift())}return o};
+  const key=n=>n.sk||SK.find(s=>SUBJ[s]===n.s),N=AN.map((n,i)=>({k:'n'+i,sk:key(n),g:n.g,mo:jMo(n)}));
+  const Q=SK.flatMap(s=>[...U1[s],...U2[s]].filter(jAble).map(x=>({k:'q'+x.g+x.s+x.unit,sk:s,g:x.g,x,mo:x.g===2?x.m:cuts(s).filter(c=>U1[s].indexOf(x)>=c).length})));
+  const used=new Set(),take=a=>{const p=a.find(p=>!used.has(p.k));if(p)used.add(p.k);return p};
+  const rev=robin(N.filter(p=>p.g===1&&!p.mo),0),L={},back=[];
+  const d=new Date(2026,11,25,12),end=new Date(2028,2,31,13);let w=0;
+  for(;d<=end;d.setDate(d.getDate()+1)){
+    if(d.getDay()%6===0)continue;
+    const y=d.getFullYear(),m=d.getMonth()+1,id=y+'-'+m,g=y===2028||y===2027&&m>3?2:1;w++;
+    if(!L[id]){const f=p=>p.g===g&&p.mo===m;L[id]={n:robin(N.filter(f),m),q:robin(Q.filter(f),m)};back.push(L[id])}
+    let p;
+    if(g===1)p=(m===12||m===1&&d.getDate()<8||w%3===0)?take(rev)||take(L[id].n):take(L[id].n)||take(rev);   // 冬休みは2学期の復習。1〜3月も3日に1回は復習
+    else p=take(L[id].n);
+    p=p||take(L[id].q);
+    for(const b of back)p=p||take(b.n)||take(b.q);
+    p=p||take(rev)||take(N)||take(Q);
+    PLAN[day(d)]=p;
+  }
+  return PLAN;
+}
+function today(){                                          // 今日のページ。土日はないので null
+  const p=plan()[day(jDay())];if(!p)return null;
+  return p.k[0]==='n'?AN[+p.k.slice(1)]:quizUnit(p.x,jRnd(parseInt(day(jDay()).replace(/-/g,''),10)));
+}
+let jTd=false;
+function openToday(){jSub='';const p=today();jTd=!!p;if(p){jCur=p;drawPage()}else page()}
 function page(){
-  const own=PAGES.map((p,i)=>i).filter(i=>!jSub||PAGES[i].s===(jSub==='kurashi'?'くらし':SUBJ[jSub]));
-  let p=null;
-  if(jSub!=='kurashi'&&(!own.length||Math.random()<.55))p=quizPage(jSub||rnd(SK));
-  if(!p)p=PAGES[jNext('jp',PAGES.length,i=>own.includes(i))];
+  const r=Math.random(),g=isG2()?2:1,mo=isG2()?jDay().getMonth()+1:jMon();let p=null;jTd=false;
+  const at=n=>g===2?(n.g===1?-1:sm(jMo(n))):jMo(n),now=g===2?sm(mo):mo;      // 学年のはじめからの順番。まだ習っていない月は出さない
+  const nt=AN.map((n,i)=>i).filter(i=>jIn(AN[i].s)&&AN[i].g<=g&&(g===1?(mo===0||at(AN[i])<=mo):at(AN[i])<=now)),cur=nt.filter(i=>at(AN[i])===now&&AN[i].g===g&&!(S.jn||[]).includes(i));
+  if(cur.length&&r<.7)p=AN[jNext('jn',AN.length,i=>cur.includes(i))];
+  else if(nt.length&&r<.8)p=AN[jNext('jn',AN.length,i=>nt.includes(i))];
+  else if(jSub!=='kurashi'&&r<.92)p=quizPage(jSub||rnd(SK));
+  if(!p){const own=PAGES.map((q,i)=>i).filter(i=>jIn(PAGES[i].s));p=PAGES[jNext('jp',PAGES.length,i=>own.includes(i))]}
   jCur=p;drawPage();
+}
+/* まとめノートの部品。[[ ]] は隠すマーカー、{v1} は図 */
+const jEsc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/&lt;br&gt;/g,'<br>'),
+  jT=t=>jEsc(t).replace(/\[\[(.+?)\]\]/g,'<mark role="button" tabindex="0">$1</mark>').replace(/\{(\w+)\}/g,(m,k)=>FIG[k]||m),jP=a=>a.map(x=>`<p>${jT(x)}</p>`).join('');
+const jBox={pt:['ここがポイント','M12 3l2.6 5.6 6 .7-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.7z'],wn:['まちがえやすい','M12 4l9 16H3zM12 10v4M12 17v.1'],mm:['メモ','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3']};
+const jIc=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+function jBlocks(b){
+  let h=0,q=0;
+  return b.map(([k,...a])=>{
+    if(k==='h'){h++;q=0;return `<h3><i>${h}</i><span>${jT(a[0])}</span></h3>`}
+    if(k==='p')return jP(a);
+    if(k==='fig')return `<div class="nfig">${FIG[a[0]]}</div>`;
+    if(jBox[k])return `<div class="nbox ${k}"><b>${jIc(jBox[k][1])}${jBox[k][0]}</b>${jP(a)}</div>`;
+    if(k==='q')return `<div class="nq"><span>${'①②③'[q++]}</span><div>${jP(a)}</div></div>`;
+    if(k==='fl')return `<div class="nfl">${a.map(([t,...l])=>`<div><em>${jT(t)}</em>${jP(l)}</div>`).join(`<span>${jIc('M12 3v17M5 13l7 7 7-7')}</span>`)}</div>`;
+    if(k==='st')return `<div class="nst">${a.map(([t,x])=>`<b>${jT(t)}</b><p>${jT(x)}</p>`).join('')}</div>`;
+    if(k==='vs')return `<div class="nvs">${a.map(([t,f,...l])=>`<div><b>${jT(t)}</b>${f?FIG[f]:''}${jP(l)}</div>`).join('')}</div>`;
+    if(k==='tb'){const n=a[0].length,g=n===2?'2fr 3fr':a[0][0]===''||a[0].length===5||a.some(r=>/\{/.test(r[1]))?`66px repeat(${n-1},minmax(0,1fr))`:`repeat(${n},minmax(0,1fr))`,hd=!a.some(r=>/\{/.test(r[1]))&&n<5;
+      return `<div class="ntb" style="grid-template-columns:${g}">${a.map((r,i)=>r.map((c,x)=>`<div class="${x?'':'l'}${i?'':' f'}${hd&&!i?' l':''}">${jT(c)}</div>`).join('')).join('')}</div>`}
+    return '';
+  }).join('');
 }
 /* マーカーの所は隠しておき、タップで出し入れする。一問一答の解説（jex）は答えがわかってしまうので、答えといっしょに出す */
 const jSet=(m,on)=>{
@@ -121,23 +206,37 @@ const jSet=(m,on)=>{
 const jMark=v=>{const m=el('mark','',v);m.setAttribute('role','button');m.tabIndex=0;return m};
 function drawPage(){
   const p=jCur,b=$('jgb'),c=el('div','chips');$('jgt').textContent='丸写し見本';
-  [['','おまかせ'],...SK.map(s=>[s,SUBJ[s]]),['kurashi','くらし']].forEach(([k,n])=>{const x=el('button',k===jSub?'on':'',n);x.setAttribute('aria-pressed',k===jSub);x.onclick=()=>{jSub=k;page()};c.append(x)});
-  const n=el('div','note'),ln=(cls,t)=>{const e=el('p',cls),i=t.split('=');
+  [['*','今日の1ページ'],['','おまかせ'],...SK.map(s=>[s,SUBJ[s]]),['kurashi','くらし']].forEach(([k,n])=>{if(k==='*'&&!today())return;const on=k==='*'?jTd:!jTd&&k===jSub,x=el('button',on?'on':'',n);x.setAttribute('aria-pressed',on);x.onclick=()=>{if(k==='*')return openToday();jSub=k;page()};c.append(x)});
+  // 題材を選ぶ：まとめノート、そのほかの見本の順
+  const se=el('select','fld jse');se.setAttribute('aria-label','題材をえらぶ');se.append(new Option('題材をえらぶ',''));
+  const G=g=>AN.map((q,i)=>[q,i]).filter(([q])=>q.g===g&&jIn(q.s)),grp=(t,L,z)=>{const o=el('optgroup');o.label=t;L.forEach(([q,i])=>o.append(new Option((jSub?'':q.s+'　')+q.t,z+i,false,q===p)));if(o.children.length)se.append(o)};
+  if(isG2())[4,5,6,7,9,10,11,12,1,2,3].forEach(m=>grp('中2 '+m+'月',G(2).filter(([q])=>q.m2===m),'n'));
+  ['2学期まで','1月','2月','3月'].forEach((t,m)=>grp('中1 '+t,G(1).filter(([q])=>jMo(q)===m),'n'));
+  grp('そのほか',PAGES.map((q,i)=>[q,i]).filter(([q])=>jIn(q.s)),'p');
+  se.onchange=()=>{const v=se.value;if(v){jCur=(v[0]==='n'?AN:PAGES)[+v.slice(1)];jTd=false;drawPage()}};
+  const n=el('div','note'),ln=(cls,t)=>{const e=el('p',cls);
     // 「=」のうしろがマーカー。式の = と区別するため、行頭か空白のあとの = だけを印とみなす
     const r=/(^|[\s　○])=([^　]*(?:　(?![^\s　]*　?=)[^=　]*)*)/g;let last=0,m;
-    if(cls!=='h')while((m=r.exec(t))){e.append(t.slice(last,m.index+m[1].length));const v=m[2].replace(/　+$/,'');e.append(jMark(v),m[2].slice(v.length));last=r.lastIndex}
+    while((m=r.exec(t))){e.append(t.slice(last,m.index+m[1].length));const v=m[2].replace(/　+$/,'');e.append(jMark(v),m[2].slice(v.length));last=r.lastIndex}
     e.append(t.slice(last)||(last?'':'\u00a0'));n.append(e);return e};
-  const d=new Date();ln('d',`${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）　${p.s}`);
-  ln('t',p.t);ln('','めあて：'+p.m);p.b.forEach(x=>x[0]==='■'?ln('h',x.slice(1)):ln(p.quiz&&x[0]==='・'?'jex':'',x));
-  ln('h','ふりかえり（ここは自分の言葉で）');ln('w','');ln('w','');
-  const a=el('button','btn p','べつの見本');a.onclick=page;
+  const d=jDay();n.innerHTML=`<div class="nhd"><span>${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）</span><span>${p.s}</span></div><h2><span>${jEsc(p.t)}</span></h2><p>めあて：${jEsc(p.m)}</p>`;
+  if(Array.isArray(p.b[0]))n.insertAdjacentHTML('beforeend',jBlocks(p.b));
+  else{let k=0;p.b.forEach(x=>{if(x[0]==='■'){const h=el('h3','',p.quiz?x.slice(1).replace(/^問\d+　/,''):x.slice(1));h.prepend(el('i','',++k));n.append(h)}else ln(p.quiz&&x[0]==='・'?'jex':'',x)})}
+  n.insertAdjacentHTML('beforeend',`<div class="nme">${jIc('M5 4h14v16H5zM8 12l3 3 5-6')}今日のひとこと</div><p>&nbsp;</p>`);
+  const pk=el('div','card jpk'),ul=el('ul');p.one.forEach(t=>ul.append(el('li','',t)));   // ひとことはノートには書いておかず、下にヒントとして並べる
+  pk.append(el('h2','','ひとことのヒント'),ul,el('p','sub','そのまま写しても、少し変えても大丈夫です。'));
   const ms=[...n.querySelectorAll('mark')],al=el('button','btn ja'),sync=()=>{al.textContent=ms.every(m=>m.classList.contains('on'))?'ぜんぶかくす':'ぜんぶ見せる'};
   const tap=e=>{const l=e.target.closest('p'),k=l?l.querySelectorAll('mark'):[],m=e.target.closest('mark')||(k.length===1?k[0]:null);if(m){jSet(m,!m.classList.contains('on'));sync()}};
   n.onclick=tap;n.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='MARK'){e.preventDefault();tap(e)}};
   al.onclick=()=>{const on=!ms.every(m=>m.classList.contains('on'));ms.forEach(m=>jSet(m,on));sync()};ms.forEach(m=>jSet(m,false));sync();
-  b.replaceChildren(c,el('p','sub jn','黄色のところをタップすると、答えが出ます。もう一度タップすると、かくれます。'),n,al,el('p','sub jn','黄色のところは、色ペンやマーカーで書くと見やすくなります。写しているあいだ、画面は消えません。'),a);b.scrollTop=0;
+  const a=el('button','btn p','べつの見本');a.onclick=page;
+  b.replaceChildren(c,se,el('p','sub jn','黄色をタップすると、言葉が出ます。もう一度タップすると、かくれます。'),al,n,pk,a);b.scrollTop=0;jSnap();
 }
+/* 図や囲みのあとの文字が罫線に乗るよう、高さを32pxの倍数にそろえる */
+function jSnap(){const n=document.querySelector('.note');if(!n||!n.offsetHeight)return;
+  for(const e of n.children)if(/^(nbox|ntb|nvs|nfl|nfig|nst)/.test(e.className)){e.style.marginBottom='0px';const y=e.offsetTop-n.offsetTop+e.offsetHeight+(/nbox/.test(e.className)?0:4);e.style.marginBottom=Math.ceil(y/32)*32-y+(/nbox/.test(e.className)?0:4)+'px'}}
+addEventListener('resize',jSnap);if(document.fonts)document.fonts.ready.then(jSnap);
 const lock=async()=>{try{jLock=await navigator.wakeLock.request('screen')}catch(e){}},unlock=()=>{if(jLock)jLock.release().catch(()=>{});jLock=null};
 $('go-h').onclick=()=>{hint();show('jg')};
-$('go-p').onclick=()=>{page();show('jg');lock()};
+$('go-p').onclick=()=>{openToday();show('jg');jSnap();lock()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='jg'&&jCur&&$('jgt').textContent==='丸写し見本')lock()});
