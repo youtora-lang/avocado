@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avocado</title>
+<meta name="claude:search" content="中学2年生向けの学習ゲーム。1分間で4択に答えると、アボカドが上へジャンプしていく。1日1回遊ぶと木が育ち、7回で実がとれる。水色とたまご色の画面。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFFAB8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="avocado">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色はすべてここで持つ。好きな絵3枚から、面積の大きい色をそのまま実測した値（混ぜたり薄めたりしない）。
+   1つの面には1色。文字は濃い茶だけ。キャラクターの絵や顔は使わない。絵文字も使わない */
+:root{color-scheme:light;
+--bg:#FFFAB8;--white:#FFF;--base:#FFFAB8;--cream:#FFE57A;--yellow:#FDD23C;--red:#DA4624;
+--sky:#6EC2EE;--green:#68BE83;--leaf:#06AD70;--orange:#F9C170;--text:#231717;--sub:#943A2A;
+--font:'Poppins','Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font:500 16px/1.5 var(--font);overflow:hidden}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
+#app{height:100dvh;max-width:520px;margin:auto;position:relative}
+.scr{display:none;height:100%;flex-direction:column}.scr.on{display:flex}
+.scroll{flex:1;overflow-y:auto;padding:0 16px 20px}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:60px}
+.bar h1{flex:1;font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--white);display:grid;place-items:center;flex:none}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--white);border-radius:26px;padding:16px}
+.sub{font-size:.8125rem;color:var(--sub)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:99px;font-weight:700;padding:0 18px;background:var(--white)}
+.btn.p{background:var(--yellow)}.btn.g{background:var(--green)}.btn:active,.rb:active,.tile:active{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+</svg>
+<div id="app">
+
+<style>
+#home .scroll{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.hero{background:var(--sky);border-radius:30px;padding:14px 16px 16px;text-align:center;position:relative;overflow:hidden}
+.hero .stage{height:132px;position:relative;margin:0 -16px 10px;overflow:hidden}
+.hero .sub{color:var(--text)}
+.hero .stage svg{position:absolute;left:50%;bottom:0;width:132px;height:132px;margin-left:-66px}
+/* Pixel 7a など縦に長い画面では、余った高さを木とジャンプの場面に使う */
+@media(min-height:790px){.hero .stage{height:clamp(132px,calc(100dvh - 660px),290px)}.hero .stage svg{width:min(270px,calc(100dvh - 660px));height:min(270px,calc(100dvh - 660px));margin-left:calc(min(270px,100dvh - 660px)/-2)}}
+.hero{flex:none}
+.seg:not([hidden])+.hero .stage{height:clamp(96px,calc(100dvh - 684px),280px)}.seg:not([hidden])+.hero .stage svg{width:min(270px,calc(100dvh - 684px));height:min(270px,calc(100dvh - 684px));min-width:96px;min-height:96px;margin-left:calc(max(96px,min(270px,100dvh - 684px))/-2)}
+.hero h2{font-size:1.1875rem;line-height:1.4}
+.hero .btn{min-height:64px;font-size:1.25rem;margin-top:10px}
+.hero.done .btn{min-height:52px;font-size:1rem}
+.seg{display:flex;gap:4px;background:var(--white);border-radius:99px;padding:4px}.seg[hidden]{display:none}.seg button{flex:1 1 auto;padding:0 8px;white-space:nowrap;min-height:44px;border-radius:99px;font-size:.875rem;font-weight:700}.seg .on{background:var(--yellow)}.seg.in{background:var(--base);margin:10px 0}
+.week{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.week>div:first-child{flex:none;font-weight:700;font-size:.875rem}
+.days{flex:1;display:flex;justify-content:space-between}
+.days span{display:flex;flex-direction:column;align-items:center;font-size:.6875rem;color:var(--sub);gap:2px}
+.days i{width:24px;height:24px;border-radius:50%;border:2px dashed var(--green)}
+.days .y i{background:var(--green);border-style:solid}.days .t{font-weight:700;color:var(--text)}.days .t i{border-style:solid}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--cream);border-radius:20px;min-height:52px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cap{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 0;font-size:.875rem;font-weight:700}
+.fr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 14px;min-height:56px}
+.fr .mini{display:flex;flex:1;overflow:hidden}.fr .mini svg{width:36px;height:36px;margin-right:-6px;flex:none}
+</style>
+<section id="home" class="scr on">
+<div class="bar"><h1><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C66 8 68 30 76 46C88 70 74 94 50 94S12 70 24 46C32 30 34 8 50 8Z" fill="#06AD70" stroke="#231717" stroke-width="5"/><path d="M50 19C59 19 60 36 67 51C76 70 66 84 50 84S24 70 33 51C40 36 41 19 50 19Z" fill="#FFFAB8"/><circle cx="50" cy="64" r="13.5" fill="#943A2A" stroke="#231717" stroke-width="4"/></svg>avocado</h1><button class="rb" id="go-set" aria-label="設定"><svg class="ic"><use href="#i-set"/></svg></button></div>
+<div class="scroll">
+<div class="seg" id="part" role="group" aria-label="出す範囲"><button data-p="1">2学期までの復習</button><button data-p="2">1月</button><button data-p="3">2月</button><button data-p="4">3月</button></div>
+<div class="hero" id="hero"></div>
+<div class="card week"><div id="wk"></div><div class="days" id="days"></div></div>
+<button class="card fr" id="go-fr"><span style="font-weight:700;font-size:.875rem;flex:none" id="frn"></span><span class="mini" id="mini"></span><svg class="ic"><use href="#i-next"/></svg></button>
+<div class="cap"><span>じっくり5問</span><span class="sub" style="font-weight:500">時間は計りません</span></div>
+<div class="tiles" id="tiles"></div>
+<div class="cap"><span>自学ノート</span><span class="sub" style="font-weight:500">題材にこまったら</span></div>
+<div class="two"><button class="btn" id="go-h">ヒントだけ</button><button class="btn" id="go-p">丸写し見本</button></div>
+</div>
+</section>
+
+<style>
+#play{transition:background .8s}
+.hud{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.tm{flex:1;height:14px;background:var(--white);border-radius:9px;overflow:hidden}.tm i{display:block;height:100%;background:var(--red);border-radius:9px}
+.hm{font-weight:700;font-size:1.25rem;min-width:64px;text-align:right}
+.sky{height:128px;flex:none;position:relative;overflow:hidden;margin:0 16px;border-radius:26px;transition:background .8s}
+.sky .pf{position:absolute;width:92px;height:14px;border-radius:9px;background:var(--yellow);transition:transform .42s cubic-bezier(.3,.8,.4,1)}
+.sky .me{position:absolute;left:50%;bottom:20px;width:62px;height:62px;margin-left:-31px;z-index:2}
+.sky .me.up{animation:up .5s ease-out}.sky .me.no{animation:no .4s}
+@keyframes up{0%{transform:scale(1.15,.8)}40%{transform:translateY(-52px) scale(.92,1.1)}100%{transform:none}}
+@keyframes no{25%{transform:translateX(-7px) rotate(-8deg)}75%{transform:translateX(7px) rotate(8deg)}}
+@media(min-height:760px){.sky{height:190px}.sky .me{width:78px;height:78px;margin-left:-39px}.sky .pf{width:110px}}
+.cmb{position:absolute;right:14px;top:10px;font-weight:700;font-size:.875rem;background:var(--white);border-radius:99px;padding:3px 12px;z-index:3}
+.qz{padding-top:10px!important}
+.un{font-size:.75rem;color:var(--sub);padding:0 6px 6px}
+.q{font-size:1.125rem;font-weight:700;line-height:1.5;padding:14px 18px}
+.ch{display:grid;gap:8px;margin:10px 0}
+.ch button{background:var(--white);border-radius:20px;min-height:50px;padding:9px 16px;text-align:left;display:flex;align-items:center;gap:8px;line-height:1.4}
+.ch button span{flex:1}.ch .ok{background:var(--green)}.ch .ng{background:var(--orange)}.ch small{font-weight:700;flex:none;display:flex;align-items:center;gap:3px}.ch small .ic{width:16px;height:16px}
+.ex{font-size:.875rem;line-height:1.7;padding:12px 18px;margin-bottom:10px}
+</style>
+<section id="play" class="scr">
+<div class="hud"><button class="rb" id="quit" aria-label="やめる"><svg class="ic"><use href="#i-x"/></svg></button><div class="tm" id="tm"><i></i></div><div class="hm" id="hm"></div></div>
+<div class="sky" id="sky"></div>
+<div class="scroll qz" id="qz"><div class="un" id="un"></div><div class="card q" id="q"></div><div class="ch" id="ch"></div><div id="ex"></div></div>
+</section>
+
+<style>
+#res .scroll{display:flex;flex-direction:column;gap:12px;padding-top:20px;text-align:center}
+.big{font-size:3.5rem;font-weight:700;line-height:1.1}
+.new{background:var(--sky)}.new .sub{color:var(--text)}.new svg{width:150px;height:150px;animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.15)}}
+.rm{text-align:left}.rm h3{font-size:1rem}.rm .row{display:flex;gap:8px;margin-top:10px}
+.fld{min-height:48px;border-radius:16px;border:2px solid var(--cream);background:var(--base);padding:0 12px;width:100%}
+</style>
+<section id="res" class="scr"><div class="scroll" id="resb"></div></section>
+
+<style>
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fg div{background:var(--white);border-radius:20px;padding:8px 4px 6px;text-align:center;font-size:.6875rem;line-height:1.35}
+.fg svg{width:60px;height:60px;display:block;margin:auto}.fg .cur{background:var(--sky);font-weight:700}.got{display:flex;flex-wrap:wrap;gap:4px}.got svg{width:44px;height:44px}
+#set .card{margin-bottom:10px}#set h2{font-size:1rem}#set label{display:grid;grid-template-columns:56px 1fr;align-items:center;margin-top:8px;font-weight:700;font-size:.875rem}
+#set select.fld{font-size:16px}
+</style>
+<section id="tree" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1>アボカドの木</h1></div><div class="scroll"><p class="sub" style="padding:0 6px 10px">1日1回あそぶと育ち、7回で実が1つとれます。休んでも枯れません。</p><div class="fg" id="fg"></div><div class="card" style="margin-top:12px"><b id="gotn"></b><div class="got" id="got" style="margin-top:6px"></div></div></div></section>
+<style>
+.jh h2{font-size:1.375rem;line-height:1.45;margin:4px 0 14px}.jh ul{margin:6px 0 0;padding-left:1.2em;line-height:1.9}#jg .btn{margin-top:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px}.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;background:var(--white);font-size:.875rem;font-weight:700}.chips .on{background:var(--yellow)}
+/* 1行30pxの罫線。どの文字の大きさも行の高さは同じにして、罫線に乗せる */
+.note{background:repeating-linear-gradient(var(--white) 0 29px,var(--sky) 29px 30px);border-radius:10px;padding:0 12px;font-size:.9375rem}
+.note p{line-height:30px;min-height:30px;overflow-wrap:anywhere}.note .t{font-weight:700;font-size:1.0625rem}.note .d{font-size:.8125rem}.note .h{font-weight:700}.note .h::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--green);margin-right:7px}
+.note mark{background:var(--yellow);color:transparent;padding:1px 3px;border-radius:4px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}.note mark.on{background:var(--cream);color:inherit;user-select:auto;-webkit-user-select:auto}.note .jex:not(.on){visibility:hidden}.jn{padding:10px 6px 0}
+</style>
+<section id="jg" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1 id="jgt"></h1></div><div class="scroll" id="jgb"></div></section>
+<section id="set" class="scr"><div class="bar"><button class="rb bk" aria-label="戻る"><svg class="ic"><use href="#i-back"/></svg></button><h1>設定</h1></div><div class="scroll">
+<div class="card" id="remind"></div>
+<div class="card"><h2>次のテストの日</h2><p class="sub" id="testp"></p><input class="fld" type="date" id="test" aria-label="次のテストの日" style="margin-top:8px"></div>
+<div class="card"><h2>時間を計らない</h2><p class="sub">1分のかわりに、8問で終わります。</p><button class="btn" id="slow" style="margin-top:8px;background:var(--base)"></button></div>
+<div class="card" id="here"></div>
+<div class="card"><h2>記録の保存</h2><p class="sub">機種変更のときに使います。</p><button class="btn" id="save" style="margin-top:8px;background:var(--base)">ファイルに保存する</button><label class="btn" for="load" style="margin-top:8px;background:var(--base);display:flex;font-size:1rem">ファイルから読み込む</label><input id="load" type="file" accept=".json,application/json" hidden><p class="sub" id="iomsg" role="status" style="margin-top:6px"></p></div>
+<p class="sub" style="text-align:center">Updated <span id="ver">Dec 25, 2026</span><br>Made by Chii</p>
+</div></section>
+</div>
+<script src="questions1.js"></script>
+<script src="questions1b.js"></script>
+<script src="questions2.js"></script>
+<script src="app.js"></script>
+<script src="jigaku.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "avocado", "short_name": "avocado", "description": "1分ジャンプで、中2の勉強", "id": "/avocado/",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#FFFAB8", "theme_color": "#943A2A",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
