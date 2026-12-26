@@ -76,7 +76,7 @@ m('（must）',[
 ['I must go now. を have to で言いかえると？','I have to go now.','I have go now.','I am have to go now.','I has to go now.','どちらも「〜しなければならない」。']]);
 m('（動名詞・目的語）',[
 ['「私は彼と話すことを楽しみました。」を英語にすると？','I enjoyed talking with him.','I enjoyed to talk with him.','I enjoyed talked with him.','I enjoyed talk with him.','enjoy のあとは動名詞。'],
-['want のあとに続く形は？','to 不定詞','動名詞','過去形','原形だけ','I want to go. のように使う。'],
+['want のあとに続く形は？','to 不定詞','動名詞','過去形','原形','I want to go. のように使う。'],
 ['Thank you for（　）me. に入る語は？','helping','help','to help','helped','前置詞 for のあとは動名詞。'],
 ['「彼女は歌うのが得意です。」を英語にすると？','She is good at singing.','She is good at sing.','She is good singing at.','She is good at to sing.','at のあとは動名詞。']]);
 m('（動名詞・主語）',[
@@ -143,7 +143,7 @@ m('（by 〜）',[
 ['「この寺は多くの人に訪れられています。」の（　）は？ This temple is（　）by many people.','visited','visiting','visit','visits','visit の過去分詞は visited。'],
 ['know の過去分詞は？','known','knew','knowed','knowing','know－knew－known と変化する。']]);
 m('（助動詞＋受け身）',[
-['「この本はすぐ読めます（読まれることができる）。」を英語にすると？','This book can be read soon.','This book can read be soon.','This book can is read soon.','This book be can read soon.','can be＋過去分詞。'],
+['「この本は簡単に読めます（読まれることができる）。」を英語にすると？','This book can be read easily.','This book can read be easily.','This book can is read easily.','This book be can read easily.','can be＋過去分詞。'],
 ['「窓は閉められなければなりません。」の（　）は？ The window must（　）.','be closed','closed','is closed','be close','must のあとは原形の be。'],
 ['The party will be held tomorrow. の意味は？','パーティーは明日開かれる','パーティーは明日中止になる','パーティーは昨日開かれた','明日パーティーを開きたい','hold（開く）の過去分詞は held。'],
 ['「その山はここから見えません。」を英語にすると？','The mountain cannot be seen from here.','The mountain cannot seen from here.','The mountain is cannot seen from here.','The mountain cannot be saw from here.','cannot be＋過去分詞。'],

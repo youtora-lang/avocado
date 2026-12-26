@@ -3,11 +3,13 @@ let s=20261225;const R=(a,b)=>{s=(s*1103515245+12345)%2147483648;return a+Math.f
 const nz=(a,b)=>{let v;do v=R(a,b);while(!v);return v};
 const uniq=(c,w)=>{const o=[...new Set(w.map(String))].filter(x=>x!==String(c)).slice(0,3);return o.length===3?[String(c),...o]:null};
 const sg=n=>n<0?String(n):'+'+n,co=(n,v)=>n===1?v:n===-1?'-'+v:n+v,lin=(a,b,v='x')=>co(a,v)+(b?sg(b):''),t2=(a,b,p='x',q='y')=>co(a,p)+(b<0?'-':'+')+co(Math.abs(b),q);
-function gen(sub,part,n,f){const out=[],seen=new Set();let g=0;while(out.length<n){if(++g>4000)throw new Error('作れません '+part);const r=f();if(!r)continue;const [q,c,w,e]=r,u=uniq(c,w);if(!u||seen.has(q))continue;seen.add(q);out.push([q,...u,e])}M(sub,part,out)}
+// 割り切れなくて誤答だとわかってしまう選択肢の差しかえ（問題文: {元: 新}）
+const FIX={'40Ωの抵抗に0.6Aの電流が流れている。電圧は？':{'66.667V':'0.24V'},'5Ωの抵抗に0.3Aの電流が流れている。電圧は？':{'16.667V':'0.15V'}};
+function gen(sub,part,n,f){const out=[],seen=new Set();let g=0;while(out.length<n){if(++g>4000)throw new Error('作れません '+part);const r=f();if(!r)continue;const [q,c,w,e]=r,u=uniq(c,w);if(!u||seen.has(q))continue;seen.add(q);out.push([q,...u.map(c=>(FIX[q]||{})[c]||c),e])}M(sub,part,out)}
 const S='sugaku',N=(a,b)=>nz(a,b);
 gen(S,'式の加法・減法',4,()=>{const a=R(3,9),b=N(-7,7),c=R(2,8),d=N(-7,7);if(a===c||!(b-d)||!(b+d)||a-c===0)return;return[`(${t2(a,b)})-(${t2(c,d)}) を計算すると？`,t2(a-c,b-d),[t2(a-c,b+d),t2(a+c,b-d),t2(a+c,b+d)],`後ろのかっこの符号を変えて、${a}-${c} と ${b}-(${d}) を計算する。`]});
 gen(S,'いろいろな多項式の計算',4,()=>{const p=R(2,5),a=R(1,4),b=N(-5,5),q=R(2,4),c=R(1,3),d=N(-4,4),X=p*a-q*c,Y=p*b-q*d;if(!X||!Y||!(p*b+q*d)||!(p*b-d)||!(p*a-c))return;return[`${p}(${t2(a,b)})-${q}(${t2(c,d)}) を計算すると？`,t2(X,Y),[t2(X,p*b+q*d),t2(p*a+q*c,Y),t2(X,p*b-d)],`かっこをはずすと ${t2(p*a,p*b)}${t2(-q*c,-q*d)}。`]});
-gen(S,'単項式の乗法・除法',4,()=>{const a=R(2,6),b=N(-6,6),d=R(2,4);if(Math.abs(b)<2)return;return R(0,1)?[`${a}x×(${b}xy) を計算すると？`,`${a*b}x²y`,[`${a+b}x²y`,`${a*b}xy`,`${-a*b}x²y`],`係数は ${a}×(${b})=${a*b}、文字は x×xy=x²y。`]:[`${a*d}x²y÷${d}x を計算すると？`,`${a}xy`,[`${a}x`,`${a*d-d}xy`,`${a}x²y`],`${a*d}÷${d}=${a}、x²y÷x=xy。`]});
+gen(S,'単項式の乗法・除法',4,()=>{const a=R(2,6),b=N(-6,6),d=R(2,4);if(Math.abs(b)<2)return;return R(0,1)?[`${a}x×(${b}xy) を計算すると？`,`${a*b}x²y`,[co(a+b,'x²y'),`${a*b}xy`,`${-a*b}x²y`],`係数は ${a}×(${b})=${a*b}、文字は x×xy=x²y。`]:[`${a*d}x²y÷${d}x を計算すると？`,`${a}xy`,[`${a}x`,`${a*d-d}xy`,`${a}x²y`],`${a*d}÷${d}=${a}、x²y÷x=xy。`]});
 gen(S,'文字式の利用',4,()=>{const a=R(2,6),b=R(2,9)*a;return R(0,1)?[`${a}x+y=${b} を y について解くと？`,`y=${lin(-a,b)}`,[`y=${lin(a,b)}`,`y=${lin(a,-b)}`,`y=${lin(-a,-b)}`],`${a}x を右辺に移項すると、符号が変わる。`]:[`${a}x-y=${b} を y について解くと？`,`y=${lin(a,-b)}`,[`y=${lin(-a,b)}`,`y=${lin(a,b)}`,`y=${lin(-a,-b)}`],`-y=-${a}x+${b} の両辺に-1をかける。`]});
 const pr=(x,y)=>`x=${x}、y=${y}`;
 const sys=f=>()=>{const x=N(-5,6),y=N(-5,6);if(x===y||x===-y)return;const r=f(x,y);return r&&[r[0],pr(x,y),[pr(y,x),pr(x,-y),pr(-x,y)],r[1]]};

@@ -63,7 +63,7 @@ U('eigo','Unit 3 What kind of job are you interested in?（不定詞・原因）
 ['「彼女はその話を聞いて悲しみました。」を英語にすると？','She was sad to hear the story.','She was sad to heard the story.','She is sad heard the story.','She sad to hear the story.','時は was で表す。to のあとは原形のまま。'],
 ['Nice to meet you. の to meet は何を表すか。','うれしい気持ちの原因','会いに行く目的','会うための方法','会う場所','「会えてうれしい」という気持ちの原因を表す。'],
 ['I was surprised to see him. の意味は？','彼に会って驚いた','彼に会うために驚かせた','彼は私を見て驚いた','彼に会うと驚くだろう','surprised to 〜 で「〜して驚いた」。'],
-['「すみませんが」と気の毒に思って言うとき、（　）は？I\'m（　）to hear that.','sorry','happy','glad','easy','悪い知らせを聞いたときの決まった言い方。']]);
+['悪い知らせに「お気の毒に」と言うとき、（　）は？I\'m（　）to hear that.','sorry','happy','glad','easy','悪い知らせを聞いたときの決まった言い方。']]);
 U('eigo','Unit 3 What kind of job are you interested in?（不定詞・形容詞的用法）',7,[
 ['「私には、するべき宿題がたくさんあります。」を英語にすると？','I have a lot of homework to do.','I have to do a lot homework.','I have a lot of to do homework.','I have a lot of homework do.','名詞のあとに to＋動詞の原形を置いて説明する。'],
 ['「何か飲み物がほしいです。」を英語にすると？','I want something to drink.','I want to drink something to.','I want something drink.','I want drinking something.','something to drink で「飲むためのもの」。'],
