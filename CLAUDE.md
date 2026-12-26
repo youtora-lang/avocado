@@ -31,7 +31,7 @@
 - `recipes.js` 料理のレシピ（RECIPE）。並びは DISH と同じ、全部2人前。開いた料理だけ、タップで出る。料理を足すときはレシピも足す。文は自作し、火の通し方や刃物の注意を必ず入れる
 - `pic/` 絵（CAが別に作ってもらった画像を切り抜いたもの）。`f1〜f15.webp` 料理、`t0〜t7.webp` 木、`avo.webp` アボカド。影は CSS の mask で料理の絵から作る。色だけは決まりの例外で、sasa の影と同じグレー（`--shade`）。影の画像はいらない。料理を足すときは、絵を `pic/` に、名前を DISH の末尾に、`sw.js` の個数も直す。絵の中の色は、上の色の決まりの対象外
 - `questions2.js` は `node build.js` で作る。直接編集しない
-- `questions1.js` 中1の問題（dango の写し。変えない）／`src/g1/extra.js` 中1の1〜3月に足した問題。`node build.js` で `questions1b.js` になる
+- `questions1.js` 中1の問題（dango の写し。直すときは dango と両方を同じにする）／`src/g1/extra.js` 中1の1〜3月に足した問題。`node build.js` で `questions1b.js` になる
 
 ## 問題の足し方
 
