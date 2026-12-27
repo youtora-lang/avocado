@@ -173,7 +173,7 @@ function pick(b,c){
   if(ok){
     G.ok++;G.cmb++;G.m+=10+Math.min(G.cmb-1,5)*2;m.classList.remove('up','no');void m.offsetWidth;m.classList.add('up');plat();
     cb.hidden=G.cmb<2;cb.textContent=G.cmb+'れんぞく';hud();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-    if(G.jump){wait=setTimeout(next,520);return}
+    wait=setTimeout(next,600);return; // 正解は自動で次へ（chiilingo と同じ0.6秒）
   }else{
     G.cmb=0;cb.hidden=true;m.classList.remove('up','no');void m.offsetWidth;m.classList.add('no');
     $('ch').querySelectorAll('button').forEach(e=>{if(e.dataset.c===G.x.q.choices[0])mark(e,true)});
